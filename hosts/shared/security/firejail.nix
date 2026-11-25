@@ -6,65 +6,6 @@
 }:
 
 let
-  # Custom Discord profile for NixOS that doesn't use restrictive private-* directives
-  discordProfile = pkgs.writeText "discord-nixos.profile" ''
-    # Custom Discord profile for NixOS
-    noblacklist ''${HOME}/.config/discord
-
-    mkdir ''${HOME}/.config/discord
-    whitelist ''${HOME}/.config/discord
-    whitelist ''${HOME}/Downloads
-    whitelist ''${HOME}/Pictures
-
-    # Network access
-    netfilter
-
-    # D-Bus notifications and screen sharing
-    dbus-user filter
-    dbus-user.talk org.freedesktop.Notifications
-    dbus-user.talk org.freedesktop.portal.Desktop
-    dbus-user.talk org.freedesktop.portal.Documents
-    dbus-user.talk org.freedesktop.portal.ScreenCast
-    dbus-user.talk org.freedesktop.portal.RemoteDesktop
-    dbus-user.talk org.freedesktop.portal.Camera
-
-    # D-Bus system tray
-    dbus-user.talk org.kde.StatusNotifierWatcher
-
-    # Allow video devices for webcam and capture cards
-    noblacklist /dev/video*
-    noblacklist /sys/devices
-    noblacklist /sys/class/video4linux
-    read-only /sys/devices
-    read-only /sys/class/video4linux
-
-    # Allow audio devices for microphone and audio input
-    noblacklist /dev/snd
-
-    # PipeWire support for media streaming
-    noblacklist /run/user/*/pipewire-*
-    noblacklist /dev/dri
-
-    # Additional device access for capture cards
-    noblacklist /dev/media*
-    noblacklist /dev/v4l-subdev*
-    noblacklist /sys/bus
-    noblacklist /sys/dev
-    read-only /sys/bus
-    read-only /sys/dev
-
-    # Basic protections
-    nonewprivs
-    noroot
-    protocol unix,inet,inet6,netlink
-    seccomp !mount,!umount2,!pivot_root,!chroot
-  '';
-
-  # Wrapper for Discord that disables Chrome's internal sandbox (firejail provides sandboxing)
-  discordWrapper = pkgs.writeShellScript "discord-wrapper" ''
-    exec ${lib.getBin pkgs.discord}/bin/discord --no-sandbox "$@"
-  '';
-
   # Custom Gajim profile for NixOS compatibility
   gajimProfile = pkgs.writeText "gajim-nixos.profile" ''
     # Custom Gajim profile for NixOS
@@ -172,16 +113,6 @@ in
           # Add access to the Downloads folder
           "--whitelist=${config.users.users.nox.home}/Downloads"
         ];
-      };
-
-      # Use wrapper script to pass --no-sandbox to Electron
-      discord = {
-        executable = "${discordWrapper}";
-        profile = discordProfile;
-      };
-      Discord = {
-        executable = "${discordWrapper}";
-        profile = discordProfile;
       };
 
       gajim = {

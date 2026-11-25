@@ -29,7 +29,7 @@
     lutris
     moonlight-qt
     fzf
-    discord
+    discord-sandboxed
     gajim
     telegram-desktop
     winbox4
